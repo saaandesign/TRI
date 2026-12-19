@@ -1689,7 +1689,7 @@ function openSync(){
   const c=syncCfg(),on=!!c.token;
   openSheet('<h2><small>SYNCHRONISATION</small>Entre appareils</h2>'+
    '<p class="syncnote">Tes données sont enregistrées <b>sur chaque appareil</b>. Pour les retrouver partout, l’app peut les déposer dans un <b>Gist GitHub privé</b> à toi, puis les fusionner à chaque ouverture et à chaque appui sur ⟳.</p>'+
-   (on?'<p class="syncnote" style="margin-top:12px">✓ Synchronisation active'+(c.last?' · dernière : '+new Date(c.last).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+(c.err?'<br>⚠ Dernier échec : '+esc(c.err):'')+'<br>Version de l’app : v31</p>':
+   (on?'<p class="syncnote" style="margin-top:12px">✓ Synchronisation active'+(c.last?' · dernière : '+new Date(c.last).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+(c.err?'<br>⚠ Dernier échec : '+esc(c.err):'')+'<br>Version de l’app : v32</p>':
    '<ol class="syncnote" style="margin:12px 0 0 18px"><li><a href="https://github.com/settings/tokens/new?scopes=gist&description=Prepa%20sync" target="_blank" rel="noopener">Crée un jeton GitHub (classic)</a> avec la seule case « gist », puis copie-le.</li><li>Colle-le ci-dessous, sur chaque appareil. Le jeton reste uniquement dans cet appareil.</li></ol>')+
    '<form id="syf" autocomplete="off"><div class="field"><label for="sy-t">JETON GITHUB</label><input type="password" id="sy-t" placeholder="'+(on?'•••••••• (déjà enregistré)':'ghp_…')+'" autocomplete="off"></div>'+
    '<div class="actions"><div class="grp"><button class="btn solid" type="submit">'+(on?'Synchroniser':'Activer')+'</button><button class="btn ghost" type="button" data-close="1">Fermer</button></div>'+(on?'<button class="btn danger" type="button" data-syoff="1">Désactiver</button>':'')+'</div></form>');
@@ -1813,7 +1813,7 @@ if(!state.settings.raceSessMig){allRaces().forEach(syncRaceSess);state.settings.
 render();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const had=!!navigator.serviceWorker.controller;let reloaded=false;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload();}});   // nouvelle version : rechargement automatique
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||reloaded)return;reloaded=true;let last=0;try{last=+sessionStorage.getItem('prepa-rl')||0;}catch(e){}if(Date.now()-last<60000){return;}try{sessionStorage.setItem('prepa-rl',String(Date.now()));}catch(e){}location.reload();});   // nouvelle version : rechargement automatique
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
     const chk=()=>{try{r.update();}catch(e){}};
     chk();setInterval(chk,10*60*1000);
